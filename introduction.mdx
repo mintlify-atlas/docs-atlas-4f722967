@@ -1,0 +1,78 @@
+---
+title: "Introduction"
+description: "Apple Maps Java is an unofficial Java SDK for the Apple Maps Server API — server-side geocoding, search, autocomplete, directions, ETA, and place lookups for JVM applications."
+---
+
+Apple Maps Java is a lightweight, unofficial Java SDK for the [Apple Maps Server API](https://developer.apple.com/documentation/applemapsserverapi). It gives JVM applications typed access to Apple's geocoding, place search, autocomplete, routing, and ETA endpoints — no UI framework required.
+
+The SDK automatically exchanges your long-lived authorization token (JWT) for short-lived access tokens and refreshes them as needed, so you don't have to manage token rotation yourself.
+
+<Note>
+  This SDK targets the **Apple Maps Server API** — a REST HTTP API for backend services. It does **not** support Android (which lacks `java.net.http.HttpClient`), Kotlin Multiplatform, or iOS. See the [compatibility notes](#compatibility) below.
+</Note>
+
+## Apple Maps ecosystem
+
+Apple provides three distinct Maps integrations. Apple Maps Java wraps the Server API (#1).
+
+| Service | Type | Best for |
+| :--- | :--- | :--- |
+| [Apple Maps Server API](https://developer.apple.com/documentation/applemapsserverapi) | REST HTTP API | Backend services (Java, Kotlin, Python, etc.) that need geocoding, search, directions, or ETA data without a UI. |
+| [MapKit](https://developer.apple.com/documentation/mapkit) | Native UI framework | iOS and macOS apps that need interactive maps. |
+| [MapKit JS](https://developer.apple.com/documentation/mapkitjs) | JavaScript UI library | Web apps that need interactive maps in the browser. |
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Geocoding & reverse geocoding" icon="location-dot">
+    Convert street addresses to coordinates and structured address data, or convert coordinates back to addresses.
+  </Card>
+  <Card title="Place search & autocomplete" icon="magnifying-glass">
+    Search for businesses and points of interest. Use autocomplete for typeahead UX, then resolve results in parallel with `resolveCompletionUrls`.
+  </Card>
+  <Card title="Directions & ETA" icon="route">
+    Request turn-by-turn routes between coordinates, or get travel time estimates for one origin and multiple destinations.
+  </Card>
+  <Card title="Place lookups" icon="map-pin">
+    Look up a place by its Apple Maps place identifier, batch-lookup multiple places, or resolve alternate IDs.
+  </Card>
+  <Card title="Automatic token management" icon="key">
+    Provide your long-lived JWT once. The SDK exchanges it for short-lived access tokens and refreshes them transparently.
+  </Card>
+  <Card title="Zero framework dependencies" icon="cube">
+    Uses only `java.net.http.HttpClient` and Jackson. Works with Spring Boot, Quarkus, plain Java, or any JVM framework.
+  </Card>
+</CardGroup>
+
+## Supported API operations
+
+The SDK provides typed wrappers for the following Apple Maps Server API operations:
+
+- **Geocoding**: `geocode`, `reverseGeocode`
+- **Search**: `search`
+- **Autocomplete**: `autocomplete`, `resolveCompletionUrl`, `resolveCompletionUrls`
+- **Directions & ETA**: `directions`, `etas`
+- **Places**: `lookupPlace`, `lookupPlaces`, `lookupAlternateIds`
+
+## Compatibility
+
+| Runtime | Supported |
+| :--- | :--- |
+| Java 17+ (server / JVM) | Yes — Spring Boot, Quarkus, plain Java, and any compatible JDK |
+| Kotlin/JVM | Yes — works like any other Maven/Gradle dependency |
+| Android | No — Android does not include `java.net.http.HttpClient` |
+| Kotlin Multiplatform / iOS | No — Kotlin/Native cannot consume JVM bytecode artifacts |
+
+The library targets Java 17 classfiles, so consuming projects must run on JDK 17 or later (including JDK 21, 25, etc.).
+
+## Requirements
+
+- Java 17 or later
+- An [Apple Developer Program](https://developer.apple.com/programs/) membership ($99/year) — required to create a Maps Identifier and private key
+- A long-lived Apple Maps authorization token (JWT) — see [Authorization](/configuration/authorization)
+
+## Next step
+
+<Card title="Quickstart" icon="bolt" href="/quickstart">
+  Get your first geocode result in under 5 minutes.
+</Card>

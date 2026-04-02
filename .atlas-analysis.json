@@ -1,0 +1,102 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Apple Maps Java",
+  "projectDescription": "A lightweight Java/Kotlin SDK for the Apple Maps Server API, providing typed wrappers for geocoding, search, autocomplete, directions, ETA, and place lookups on the JVM.",
+  "theme": "luma",
+  "primaryColor": "#d7a879",
+  "lightColor": "#95b3a9",
+  "darkColor": "#565a46",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/authorization",
+              "configuration/environment"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/geocoding",
+              "guides/search-autocomplete",
+              "guides/directions-eta",
+              "guides/place-lookup",
+              "guides/best-practices"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/api-overview",
+              "reference/request-types",
+              "reference/response-types",
+              "reference/exceptions",
+              "reference/compatibility",
+              "reference/quota"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/cli",
+              "development/testing",
+              "development/contributing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Automatic token exchange: long-lived JWT is automatically exchanged for short-lived access tokens and refreshed as needed",
+    "Typed request builders for all Apple Maps Server API operations",
+    "Geocoding and reverse geocoding with structured address responses",
+    "Text search and autocomplete with parallel completion URL resolution",
+    "Directions and ETA with transport type options",
+    "Place lookup by ID with batch support and alternate ID resolution",
+    "Published to Maven Central for easy Gradle/Maven integration",
+    "Java 17+ with Kotlin/JVM compatibility",
+    "Built-in CLI for testing queries from the terminal"
+  ],
+  "publicApiSurface": [
+    "AppleMaps(String authToken)",
+    "AppleMaps(String authToken, String origin)",
+    "AppleMaps(String authToken, Duration timeout)",
+    "AppleMaps(String authToken, Duration timeout, String origin)",
+    "AppleMaps(AppleMapsGateway gateway)",
+    "PlaceResults geocode(GeocodeInput input)",
+    "PlaceResults reverseGeocode(double latitude, double longitude)",
+    "PlaceResults reverseGeocode(double latitude, double longitude, String language)",
+    "SearchResponse search(SearchInput input)",
+    "SearchAutocompleteResponse autocomplete(SearchAutocompleteInput input)",
+    "SearchResponse resolveCompletionUrl(String completionUrl)",
+    "List<SearchResponse> resolveCompletionUrls(SearchAutocompleteResponse response)",
+    "List<SearchResponse> resolveCompletionUrls(List<AutocompleteResult> results)",
+    "DirectionsResponse directions(DirectionsInput input)",
+    "EtaResponse etas(EtaInput input)",
+    "Place lookupPlace(String placeId)",
+    "Place lookupPlace(String placeId, String language)",
+    "PlacesResponse lookupPlaces(PlaceLookupInput input)",
+    "AlternateIdsResponse lookupAlternateIds(AlternateIdsInput input)",
+    "GeocodeInput.builder(String address)",
+    "SearchInput.builder(String query)",
+    "SearchAutocompleteInput.builder(String query)",
+    "DirectionsInput.builder(DirectionsEndpoint origin, DirectionsEndpoint destination)",
+    "EtaInput.builder(RouteLocation origin, List<RouteLocation> destinations)",
+    "PlaceLookupInput.builder(List<String> placeIds)",
+    "AlternateIdsInput.builder(List<String> ids)",
+    "AppleMapsGateway (interface for custom implementations)"
+  ]
+}

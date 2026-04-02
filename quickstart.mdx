@@ -1,80 +1,183 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Add Apple Maps Java to your project and make your first geocode call in under 5 minutes."
 ---
 
-## Get started in three steps
+This guide walks you through adding Apple Maps Java to an existing JVM project and making your first geocode call.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+- JDK 17 or later
+- An Apple Developer Program membership
+- A long-lived Apple Maps authorization token — if you don't have one yet, see [Authorization](/configuration/authorization)
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Add the dependency">
+    Add the `apple-maps-java` artifact to your build file.
 
-### Step 2: Deploy your changes
+    <CodeGroup>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```groovy Gradle (Groovy DSL)
+    dependencies {
+        implementation("com.williamcallahan:apple-maps-java:0.1.5")
+    }
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    ```xml Maven
+    <dependency>
+      <groupId>com.williamcallahan</groupId>
+      <artifactId>apple-maps-java</artifactId>
+      <version>0.1.5</version>
+    </dependency>
+    ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    </CodeGroup>
 
-### Step 3: Go live
+    The artifact is published to Maven Central — no extra repository configuration required.
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Get an authorization token">
+    Apple Maps Java requires a long-lived JWT issued from the [Apple Developer portal](https://developer.apple.com/account). You'll need to:
 
-## Next steps
+    1. Create a Maps Identifier in your Apple Developer account.
+    2. Generate a private key associated with that identifier.
+    3. Use the private key to sign a JWT with the required claims.
 
-Now that you have your docs running, explore these key features:
+    For the full token creation walkthrough, see [Authorization](/configuration/authorization).
+  </Step>
+
+  <Step title="Set the APPLE_MAPS_TOKEN environment variable">
+    Export your token as an environment variable before running your application.
+
+    ```bash
+    export APPLE_MAPS_TOKEN="your-long-lived-jwt"
+    ```
+
+    Alternatively, pass it as a JVM system property:
+
+    ```bash
+    java -DAPPLE_MAPS_TOKEN="your-long-lived-jwt" -jar your-app.jar
+    ```
+
+    <Note>
+      If your JWT was generated with a specific `origin` claim, also export `APPLE_MAPS_ORIGIN` with the same origin value (for example `https://api.example.com`). The SDK sends this as the HTTP `Origin` header.
+    </Note>
+  </Step>
+
+  <Step title="Initialize the AppleMaps client">
+    Read the token from the environment and construct an `AppleMaps` instance.
+
+    ```java
+    import com.williamcallahan.applemaps.AppleMaps;
+
+    String token = System.getenv("APPLE_MAPS_TOKEN");
+    if (token == null || token.isBlank()) {
+        token = System.getProperty("APPLE_MAPS_TOKEN");
+    }
+    if (token == null || token.isBlank()) {
+        throw new IllegalStateException(
+            "Set APPLE_MAPS_TOKEN as an environment variable or JVM system property."
+        );
+    }
+
+    AppleMaps api = new AppleMaps(token);
+    ```
+
+    If you also need to pass an `origin`:
+
+    ```java
+    String origin = System.getenv("APPLE_MAPS_ORIGIN");
+    AppleMaps api = (origin == null || origin.isBlank())
+        ? new AppleMaps(token)
+        : new AppleMaps(token, origin);
+    ```
+  </Step>
+
+  <Step title="Make your first geocode call">
+    Geocode a street address and print the result.
+
+    ```java
+    import com.williamcallahan.applemaps.AppleMaps;
+    import com.williamcallahan.applemaps.domain.model.PlaceResults;
+    import com.williamcallahan.applemaps.domain.request.GeocodeInput;
+
+    String token = System.getenv("APPLE_MAPS_TOKEN");
+    if (token == null || token.isBlank()) {
+        token = System.getProperty("APPLE_MAPS_TOKEN");
+    }
+    if (token == null || token.isBlank()) {
+        throw new IllegalStateException(
+            "Set APPLE_MAPS_TOKEN as an environment variable or JVM system property."
+        );
+    }
+
+    String origin = System.getenv("APPLE_MAPS_ORIGIN");
+    if (origin == null || origin.isBlank()) {
+        origin = System.getProperty("APPLE_MAPS_ORIGIN");
+    }
+
+    AppleMaps api = (origin == null || origin.isBlank())
+        ? new AppleMaps(token)
+        : new AppleMaps(token, origin);
+
+    PlaceResults results = api.geocode(
+        GeocodeInput.builder("880 Harrison St, San Francisco, CA 94107").build()
+    );
+    System.out.println(results);
+    ```
+
+    A successful response looks like this:
+
+    ```json
+    {
+      "results": [
+        {
+          "name": "880 Harrison St",
+          "coordinate": {
+            "latitude": 37.7796095,
+            "longitude": -122.4016725
+          },
+          "formattedAddressLines": [
+            "880 Harrison St",
+            "San Francisco, CA  94107",
+            "United States"
+          ],
+          "structuredAddress": {
+            "administrativeArea": "California",
+            "administrativeAreaCode": "CA",
+            "locality": "San Francisco",
+            "postCode": "94107",
+            "subLocality": "Yerba Buena",
+            "thoroughfare": "Harrison St",
+            "subThoroughfare": "880",
+            "fullThoroughfare": "880 Harrison St",
+            "dependentLocalities": [
+              "Yerba Buena"
+            ]
+          },
+          "countryCode": "US"
+        }
+      ]
+    }
+    ```
+  </Step>
+</Steps>
+
+## What's next
+
+Now that you have a working geocode call, explore the rest of the SDK:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Installation reference" icon="download" href="/installation">
+    Full installation options including snapshot builds.
+  </Card>
+  <Card title="Authorization" icon="key" href="/configuration/authorization">
+    How to create and configure your Apple Maps token.
+  </Card>
+  <Card title="Geocoding guide" icon="location-dot" href="/guides/geocoding">
+    Geocode, reverse geocode, and understand results.
+  </Card>
+  <Card title="Search & Autocomplete" icon="magnifying-glass" href="/guides/search-autocomplete">
+    Find businesses and POIs with typeahead support.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

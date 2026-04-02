@@ -1,97 +1,63 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Apple Maps Java"
+description: "A lightweight Java/Kotlin SDK for the Apple Maps Server API — geocoding, search, autocomplete, directions, ETA, and place lookups on the JVM."
 ---
 
-## Setting up
+Apple Maps Java is an unofficial Java SDK for the [Apple Maps Server API](https://developer.apple.com/documentation/applemapsserverapi). Add geocoding, place search, autocomplete, routing, and ETA to any JVM application with a few lines of code.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Get your first geocode result in under 5 minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Installation" icon="download" href="/installation">
+    Add the dependency via Gradle or Maven
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Authorization" icon="key" href="/configuration/authorization">
+    Create your Apple Maps token and configure the SDK
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Overview" icon="map" href="/reference/api-overview">
+    Explore every method on the AppleMaps client
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can build
 
-Everything you need to create world-class documentation.
+<CardGroup cols={3}>
+  <Card title="Geocoding" icon="location-dot" href="/guides/geocoding">
+    Convert addresses to coordinates and back
+  </Card>
+  <Card title="Search & Autocomplete" icon="magnifying-glass" href="/guides/search-autocomplete">
+    Find businesses and POIs with typeahead support
+  </Card>
+  <Card title="Directions & ETA" icon="route" href="/guides/directions-eta">
+    Route between two points and estimate travel time
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started
 
-## Need inspiration?
+<Steps>
+  <Step title="Add the dependency">
+    Add `com.williamcallahan:apple-maps-java:0.1.5` to your Gradle or Maven project.
+  </Step>
+  <Step title="Create an Apple Maps token">
+    Sign in to the Apple Developer portal, create a Maps Identifier and private key, and generate a long-lived JWT.
+  </Step>
+  <Step title="Initialize the client">
+    ```java
+    AppleMaps api = new AppleMaps(System.getenv("APPLE_MAPS_TOKEN"));
+    ```
+  </Step>
+  <Step title="Make your first call">
+    ```java
+    PlaceResults results = api.geocode(
+        GeocodeInput.builder("880 Harrison St, San Francisco, CA 94107").build()
+    );
+    System.out.println(results);
+    ```
+  </Step>
+</Steps>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  This SDK targets the **Apple Maps Server API** — a REST HTTP API for backend services. It does not wrap MapKit (iOS/macOS native UI) or MapKit JS (browser UI).
+</Note>

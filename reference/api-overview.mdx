@@ -1,0 +1,238 @@
+---
+title: "API Overview"
+description: "Complete reference for all public methods on the AppleMaps class, organized by category."
+---
+
+The `AppleMaps` class is the single entry point for all Apple Maps Server API operations. It implements `AutoCloseable`, so you can use it in a try-with-resources block to release the underlying HTTP client when you are done.
+
+```java
+try (AppleMaps api = new AppleMaps(System.getenv("APPLE_MAPS_TOKEN"))) {
+    PlaceResults results = api.geocode(GeocodeInput.builder("One Apple Park Way, Cupertino").build());
+}
+```
+
+For test doubles and custom gateway implementations, `AppleMaps` delegates to an `AppleMapsGateway`. See [Custom Gateway](#custom-gateway) below.
+
+---
+
+## Constructors
+
+<AccordionGroup>
+  <Accordion title="AppleMaps(String authToken)">
+    ```java
+    public AppleMaps(String authToken)
+    ```
+    Creates a client with a 10-second default timeout and no `Origin` header. This is the simplest constructor for most server-side use cases.
+
+    | Parameter | Type | Description |
+    |-----------|------|-------------|
+    | `authToken` | `String` | Long-lived Apple Maps authorization token (JWT) |
+  </Accordion>
+
+  <Accordion title="AppleMaps(String authToken, String origin)">
+    ```java
+    public AppleMaps(String authToken, String origin)
+    ```
+    Creates a client with a 10-second default timeout and the specified `Origin` header value. Required when your JWT was issued with an `origin` claim.
+
+    | Parameter | Type | Description |
+    |-----------|------|-------------|
+    | `authToken` | `String` | Long-lived Apple Maps authorization token (JWT) |
+    | `origin` | `String` | Value sent as the HTTP `Origin` header (for example, `https://api.example.com`) |
+  </Accordion>
+
+  <Accordion title="AppleMaps(String authToken, Duration timeout)">
+    ```java
+    public AppleMaps(String authToken, Duration timeout)
+    ```
+    Creates a client with a custom request timeout and no `Origin` header.
+
+    | Parameter | Type | Description |
+    |-----------|------|-------------|
+    | `authToken` | `String` | Long-lived Apple Maps authorization token (JWT) |
+    | `timeout` | `Duration` | Per-request timeout; must not be `null` |
+  </Accordion>
+
+  <Accordion title="AppleMaps(String authToken, Duration timeout, String origin)">
+    ```java
+    public AppleMaps(String authToken, Duration timeout, String origin)
+    ```
+    Creates a client with both a custom timeout and an `Origin` header.
+
+    | Parameter | Type | Description |
+    |-----------|------|-------------|
+    | `authToken` | `String` | Long-lived Apple Maps authorization token (JWT) |
+    | `timeout` | `Duration` | Per-request timeout; must not be `null` |
+    | `origin` | `String` | Value sent as the HTTP `Origin` header, or `null` to omit |
+  </Accordion>
+
+  <Accordion title="AppleMaps(AppleMapsGateway gateway)">
+    ```java
+    public AppleMaps(AppleMapsGateway gateway)
+    ```
+    Creates a client backed by a custom `AppleMapsGateway` implementation. Use this constructor to inject a test stub, mock, or alternative HTTP backend.
+
+    | Parameter | Type | Description |
+    |-----------|------|-------------|
+    | `gateway` | `AppleMapsGateway` | Custom gateway; must not be `null` |
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Geocoding
+
+<CardGroup cols={2}>
+  <Card title="geocode" icon="location-dot">
+    ```java
+    public PlaceResults geocode(GeocodeInput input)
+    ```
+    Converts a text address into geographic coordinates. Returns a [`PlaceResults`](/reference/response-types#placeresults) containing zero or more [`Place`](/reference/response-types#place) records.
+
+    See [GeocodeInput](/reference/request-types#geocodeinput) for all available options.
+  </Card>
+
+  <Card title="reverseGeocode (default language)" icon="location-crosshairs">
+    ```java
+    public PlaceResults reverseGeocode(double latitude, double longitude)
+    ```
+    Converts a latitude/longitude coordinate pair into a place address using `en-US` as the response language.
+  </Card>
+</CardGroup>
+
+```java
+public PlaceResults reverseGeocode(double latitude, double longitude, String language)
+```
+
+Converts a latitude/longitude coordinate pair into a place address using the specified BCP 47 language tag. If `language` is `null` or blank, the SDK falls back to `en-US`.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `latitude` | `double` | Latitude in decimal degrees |
+| `longitude` | `double` | Longitude in decimal degrees |
+| `language` | `String` | BCP 47 language tag, or `null` to use `en-US` |
+
+---
+
+## Search
+
+<CardGroup cols={2}>
+  <Card title="search" icon="magnifying-glass">
+    ```java
+    public SearchResponse search(SearchInput input)
+    ```
+    Searches for places matching a text query. Returns a [`SearchResponse`](/reference/response-types#searchresponse) with an array of `SearchResponsePlace` records and an optional display region.
+
+    See [SearchInput](/reference/request-types#searchinput) for filtering and pagination options.
+  </Card>
+
+  <Card title="autocomplete" icon="wand-magic-sparkles">
+    ```java
+    public SearchAutocompleteResponse autocomplete(SearchAutocompleteInput input)
+    ```
+    Returns search suggestions for a partial query. Each suggestion carries a `completionUrl` that you resolve with `resolveCompletionUrl`.
+
+    See [SearchAutocompleteInput](/reference/request-types#searchautocompleteinput).
+  </Card>
+</CardGroup>
+
+### Resolving completion URLs
+
+After calling `autocomplete`, use one of two methods to fetch full search results for each suggestion:
+
+```java
+// Resolve a single completion URL
+public SearchResponse resolveCompletionUrl(String completionUrl)
+
+// Resolve all completion URLs from a response (concurrent, same order)
+public List<SearchResponse> resolveCompletionUrls(SearchAutocompleteResponse response)
+
+// Resolve from a raw list of AutocompleteResult
+public List<SearchResponse> resolveCompletionUrls(List<AutocompleteResult> results)
+```
+
+`resolveCompletionUrls` fires all requests concurrently using `CompletableFuture` and returns results in the same order as the input list. Each call counts against your daily quota — see [Quota](/reference/quota).
+
+---
+
+## Routing
+
+<CardGroup cols={2}>
+  <Card title="directions" icon="route">
+    ```java
+    public DirectionsResponse directions(DirectionsInput input)
+    ```
+    Returns turn-by-turn directions between an origin and a destination. The response includes routes, steps, and step path coordinates.
+
+    See [DirectionsInput](/reference/request-types#directionsinput).
+  </Card>
+
+  <Card title="etas" icon="clock">
+    ```java
+    public EtaResponse etas(EtaInput input)
+    ```
+    Returns estimated travel times from one origin to up to 10 destinations. Returns an [`EtaResponse`](/reference/response-types#etaresponse) with one [`EtaEstimate`](/reference/response-types#etaestimate) per destination.
+
+    See [EtaInput](/reference/request-types#etainput).
+  </Card>
+</CardGroup>
+
+---
+
+## Place Lookup
+
+<CardGroup cols={2}>
+  <Card title="lookupPlace (default language)" icon="building">
+    ```java
+    public Place lookupPlace(String placeId)
+    ```
+    Fetches a single place by its Apple Maps place identifier using `en-US` as the response language.
+  </Card>
+
+  <Card title="lookupPlace (with language)" icon="building">
+    ```java
+    public Place lookupPlace(String placeId, String language)
+    ```
+    Fetches a single place by ID with a specified BCP 47 language tag. If `language` is `null` or blank, falls back to `en-US`.
+  </Card>
+
+  <Card title="lookupPlaces" icon="buildings">
+    ```java
+    public PlacesResponse lookupPlaces(PlaceLookupInput input)
+    ```
+    Fetches multiple places in a single request. Returns a [`PlacesResponse`](/reference/response-types#placesresponse) with both successful results and per-ID errors.
+
+    See [PlaceLookupInput](/reference/request-types#placelookupinput).
+  </Card>
+
+  <Card title="lookupAlternateIds" icon="arrow-right-arrow-left">
+    ```java
+    public AlternateIdsResponse lookupAlternateIds(AlternateIdsInput input)
+    ```
+    Resolves alternate place identifiers for one or more place IDs. Returns an [`AlternateIdsResponse`](/reference/response-types#alternateidsresponse).
+
+    See [AlternateIdsInput](/reference/request-types#alternateidsinput).
+  </Card>
+</CardGroup>
+
+---
+
+## Custom Gateway
+
+`AppleMapsGateway` is a domain port interface in `com.williamcallahan.applemaps.domain.port`. You can implement it to provide a test stub, a caching layer, or an alternative HTTP backend:
+
+```java
+import com.williamcallahan.applemaps.domain.port.AppleMapsGateway;
+
+public class StubGateway implements AppleMapsGateway {
+    @Override
+    public PlaceResults geocode(GeocodeInput input) {
+        return new PlaceResults(List.of(/* fixed test data */));
+    }
+    // implement remaining methods ...
+}
+
+AppleMaps api = new AppleMaps(new StubGateway());
+```
+
+The `default void close()` method on the interface is a no-op, so you only need to override it if your implementation owns closeable resources.

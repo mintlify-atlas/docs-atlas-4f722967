@@ -1,0 +1,104 @@
+---
+title: 'Testing'
+description: 'Run unit tests and live integration tests for the Apple Maps Java SDK.'
+---
+
+The SDK has two categories of tests: unit tests that run without any credentials, and integration tests that call the live Apple Maps Server API and require a valid token.
+
+## Unit tests
+
+Unit tests have no external dependencies and do not require `APPLE_MAPS_TOKEN`. Run them with:
+
+```bash
+./gradlew test
+```
+
+Or using the Makefile shortcut:
+
+```bash
+make test
+```
+
+Unit test classes follow the naming convention `*Test` (for example, `GeocodeInputTest`).
+
+## Integration tests
+
+Integration tests call the real Apple Maps Server API. They are skipped automatically when `APPLE_MAPS_TOKEN` is not set, so they never block a CI build that has no credentials configured.
+
+Integration test classes follow the naming convention `*IT` (for example, `AppleMapsIT`).
+
+### Setting up your token
+
+<Tabs>
+  <Tab title=".env file (recommended for local dev)">
+    <Steps>
+      <Step title="Copy the example file">
+        ```bash
+        cp .env-example .env
+        ```
+      </Step>
+      <Step title="Add your token">
+        Open `.env` and set your token:
+
+        ```bash
+        APPLE_MAPS_TOKEN=your_token_here
+        ```
+
+        The `.env-example` file also shows the optional location bias variables you can configure:
+
+        ```bash
+        # Optional: default location bias for the CLI (format: <latitude>,<longitude>)
+        APPLE_MAPS_USER_LOCATION=37.7796095,-122.4016725
+
+        # Optional: natural-language location bias for the CLI (geocoded once per run)
+        APPLE_MAPS_USER_LOCATION_QUERY="San Francisco, CA"
+        ```
+      </Step>
+      <Step title="Run the integration tests">
+        ```bash
+        ./gradlew testDetail
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Environment variable (CI or ad-hoc)">
+    Pass the token inline without a `.env` file:
+
+    ```bash
+    APPLE_MAPS_TOKEN="your-token" ./gradlew testDetail
+    ```
+
+    In CI, set `APPLE_MAPS_TOKEN` as a secret environment variable in your pipeline configuration. The `testDetail` task picks it up automatically.
+  </Tab>
+</Tabs>
+
+### Running the full integration suite
+
+```bash
+./gradlew testDetail --tests com.williamcallahan.applemaps.AppleMapsIT
+```
+
+Or with the Makefile shortcut:
+
+```bash
+make test-detail
+```
+
+### Running a single integration test
+
+```bash
+./gradlew testDetail --tests com.williamcallahan.applemaps.AppleMapsIT.geocodeHandlesPartialAndFullAddresses
+```
+
+Replace `geocodeHandlesPartialAndFullAddresses` with the name of any test method in `AppleMapsIT`.
+
+## Naming conventions
+
+| Convention | Example |
+|------------|---------|
+| Unit test class ends with `Test` | `GeocodeInputTest` |
+| Integration test class ends with `IT` | `AppleMapsIT` |
+
+<Warning>
+  Never commit a real `APPLE_MAPS_TOKEN` value to the repository. Use `.env` locally (which is listed in `.gitignore`) or CI secrets for pipeline runs.
+</Warning>
